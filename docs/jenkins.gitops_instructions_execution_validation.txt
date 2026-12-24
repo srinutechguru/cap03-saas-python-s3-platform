@@ -1,0 +1,22 @@
+================================================================================
+cap03-saas-python-s3-platform — JENKINS GITOPS + ARGOCD RUNBOOK
+================================================================================
+
+1. Required Jenkins Credentials
+   - dockerhub-creds   (Username/Password)
+   - github-creds      (Username/Password — PAT with repo write scope)
+   - slack-webhook-url (Secret text)
+
+2. Create GitOps Pipeline Job
+   - Name: cap03-s3-platform-gitops
+   - Script Path: Jenkinsfile.gitops
+
+3. Deploy ArgoCD ApplicationSet
+   kubectl apply -f argocd/applicationset.yaml
+   kubectl get applications -n argocd | grep cap03
+
+4. Expected GitOps Flow
+   - Jenkins bumps srinutechguru/cap03-s3-platform tag in
+     k8s/overlays/dev/kustomization.yaml with [skip ci].
+   - ArgoCD detects drift and auto-syncs cap03-dev.
+   - Promote higher environments sequentially via PR (qa -> perf -> uat -> pre-prod -> prod).

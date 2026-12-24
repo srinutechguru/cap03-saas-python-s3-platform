@@ -1,0 +1,20 @@
+================================================================================
+cap03-saas-python-s3-platform — JENKINS DIRECT CI/CD RUNBOOK
+================================================================================
+
+1. Required Jenkins Credentials
+   - sonarqube-token      (Secret text)       -> http://localhost:9000
+   - nexus-creds          (Username/Password) -> http://localhost:8081
+   - dockerhub-creds      (Username/Password) -> srinutechguru
+   - kind-cka-kubeconfig  (Secret file)       -> ~/.kube/config
+   - slack-webhook-url    (Secret text)       -> #srinutechguru-cicd
+
+2. Create Pipeline Job
+   - Name: cap03-s3-platform-direct
+   - Repo: https://github.com/srinutechguru/cap03-saas-python-s3-platform.git
+   - Script Path: Jenkinsfile
+
+3. Pipeline Flow (12 Stages)
+   Checkout -> py_compile -> SonarQube + Quality Gate ->
+   Nexus .tar.gz Archive -> Docker Build + Trivy -> Docker Hub Push ->
+   Deploy dev -> [Manual Approval] qa -> perf -> uat -> pre-prod -> prod
