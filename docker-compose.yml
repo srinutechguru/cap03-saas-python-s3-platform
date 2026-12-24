@@ -1,0 +1,24 @@
+services:
+  localstack:
+    image: localstack/localstack:3.8
+    container_name: cap03-localstack
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=s3
+      - DEFAULT_REGION=ap-south-1
+
+  s3-api:
+    build: ./app
+    container_name: cap03-s3-api
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_ENV=dev
+      - AWS_REGION=ap-south-1
+      - S3_BUCKET=srinutechguru-cap03-dev
+      - S3_ENDPOINT_URL=http://localstack:4566
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+    depends_on:
+      - localstack
