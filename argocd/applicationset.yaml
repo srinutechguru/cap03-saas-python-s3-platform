@@ -1,0 +1,44 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: cap03-s3-envs
+  namespace: argocd
+spec:
+  generators:
+    - list:
+        elements:
+          - env: dev
+            namespace: cap03-dev
+          - env: qa
+            namespace: cap03-qa
+          - env: perf
+            namespace: cap03-perf
+          - env: uat
+            namespace: cap03-uat
+          - env: pre-prod
+            namespace: cap03-pre-prod
+          - env: prod
+            namespace: cap03-prod
+  template:
+    metadata:
+      name: "cap03-{{env}}"
+      labels:
+        app: cap03-saas-python-s3-platform
+        env: "{{env}}"
+    spec:
+      project: default
+      source:
+        repoURL: "https://github.com/srinutechguru/cap03-saas-python-s3-platform.git"
+        targetRevision: HEAD
+        path: "k8s/overlays/{{env}}"
+      destination:
+        server: "https://kubernetes.default.svc"
+        namespace: "{{namespace}}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - ApplyOutOfSyncOnly=true
+          - ServerSideApply=true

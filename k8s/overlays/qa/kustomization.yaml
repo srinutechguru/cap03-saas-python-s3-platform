@@ -1,0 +1,24 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: cap03-qa
+resources:
+  - ../../base
+labels:
+  - includeSelectors: false
+    includeTemplates: true
+    pairs:
+      env: qa
+replicas:
+  - name: s3-platform
+    count: 1
+patches:
+  - target:
+      kind: Deployment
+      name: s3-platform
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/env/0/value
+        value: "qa"
+      - op: replace
+        path: /spec/template/spec/containers/0/env/2/value
+        value: "srinutechguru-cap03-qa"
