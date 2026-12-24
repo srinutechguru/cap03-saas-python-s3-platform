@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+labels:
+  - includeSelectors: true
+    pairs:
+      app.kubernetes.io/part-of: cap03-saas-python-s3-platform
+      owner: srinutechguru
+
+resources:
+  - serviceaccount.yaml
+  - app.yaml
+
+images:
+  - name: srinutechguru/cap03-s3-platform
+    newTag: v1.0.0
