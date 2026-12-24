@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.pyc
+*.tar.gz
+.venv/
+venv/
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+.DS_Store
