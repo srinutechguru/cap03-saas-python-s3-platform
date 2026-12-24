@@ -1,0 +1,36 @@
+================================================================================
+cap03-saas-python-s3-platform — METHOD 1: LOCALSTACK & KIND (cka) RUNBOOK
+================================================================================
+
+1. Bootstrap & Validate
+   cp .env.example .env
+   chmod +x scripts/*.sh
+   ./scripts/autofix.sh
+   ./scripts/validate.sh
+
+2. Option A: LocalStack End-to-End Test (Docker Compose)
+   docker compose up -d --build
+   curl -sf http://localhost:8000/health && echo ""
+   echo "SrinuTechGuru S3 test" > sample.txt
+   curl -sf -X POST http://localhost:8000/api/files/upload -F "file=@sample.txt" && echo ""
+   curl -sf http://localhost:8000/api/files && echo ""
+   curl -sf http://localhost:8000/api/files/sample.txt/presign && echo ""
+   curl -sf http://localhost:8000/metrics | grep srinutechguru_cap03_uploads_total
+   rm -f sample.txt
+
+   Expected Output:
+   {"status":"UP","service":"cap03-saas-python-s3-platform","environment":"dev","bucket":"srinutechguru-cap03-dev"}
+   {"status":"UPLOADED","bucket":"srinutechguru-cap03-dev","key":"sample.txt","size_bytes":22,"environment":"dev"}
+
+3. Option B: Local KinD (cka) Kubernetes Deployment
+   cd terraform/method1-local-kind
+   terraform init && terraform validate && terraform apply -auto-approve
+   cd ../..
+   ./scripts/build-and-load.sh v1.0.0
+   kubectl apply -k k8s/overlays/dev
+   kubectl rollout status deployment/s3-platform -n cap03-dev --timeout=120s
+
+4. Cleanup
+   docker compose down -v
+   kubectl delete -k k8s/overlays/dev
+   cd terraform/method1-local-kind && terraform destroy -auto-approve && cd ../..

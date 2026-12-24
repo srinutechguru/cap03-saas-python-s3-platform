@@ -1,0 +1,27 @@
+================================================================================
+cap03-saas-python-s3-platform — METHOD 2: AWS S3 + IAM IRSA RUNBOOK
+================================================================================
+
+1. Export EKS OIDC Provider Variables
+   export TF_VAR_eks_oidc_provider_arn="arn:aws:iam::<ACCOUNT_ID>:oidc-provider/oidc.eks.ap-south-1.amazonaws.com/id/<OIDC_ID>"
+   export TF_VAR_eks_oidc_provider_url="https://oidc.eks.ap-south-1.amazonaws.com/id/<OIDC_ID>"
+
+2. Provision Private S3 Bucket + Least-Privilege IAM IRSA Role
+   cd terraform/method2-aws-eks
+   terraform init
+   terraform validate
+   terraform plan
+   terraform apply -auto-approve
+
+3. Annotate ServiceAccount with Terraform Output `irsa_role_arn`
+   # Update eks.amazonaws.com/role-arn in ../../k8s/base/serviceaccount.yaml
+   kubectl apply -k ../../k8s/overlays/prod
+   kubectl rollout status deployment/s3-platform -n cap03-prod --timeout=120s
+
+4. Verify Zero-Static-Key Mode
+   # Confirm S3_ENDPOINT_URL is empty in cap03-prod:
+   kubectl get deploy s3-platform -n cap03-prod -o jsonpath='{.spec.template.spec.containers[0].env}'
+
+5. Cleanup
+   kubectl delete -k ../../k8s/overlays/prod
+   terraform destroy -auto-approve
